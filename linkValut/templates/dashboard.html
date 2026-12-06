@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — LinkVault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="glow-bg">
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
+      <span>LinkVault</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/{{ user.username }}" target="_blank" class="btn btn-outline">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> /{{ user.username }}
+      </a>
+      <a href="/logout" class="btn btn-white">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- Left Workspace -->
+    <div>
+      <div class="dash-tabs">
+        <button type="button" class="dash-tab active" onclick="openPanel('links', this)">Links</button>
+        <button type="button" class="dash-tab" onclick="openPanel('appearance', this)">Appearance</button>
+        <button type="button" class="dash-tab" onclick="openPanel('analytics', this); loadAnalytics();">Analytics</button>
+        <button type="button" class="dash-tab" onclick="openPanel('qr', this)">QR & Share</button>
+        <button type="button" class="dash-tab" onclick="openPanel('notifs', this)">Activity ({{ notifications|length }})</button>
+      </div>
+
+      <!-- Links Panel -->
+      <div id="panel-links" class="panel active bento-card">
+        <h3>Add New Link</h3>
+        <p style="margin-bottom:14px;">Paste any URL—social icons are matched automatically.</p>
+
+        <div class="add-link-row">
+          <input id="new-title" class="input" placeholder="Link title (e.g. Portfolio)">
+          <input id="new-url" class="input" placeholder="https://example.com">
+          <button type="button" class="btn btn-accent" onclick="addLink()">Add</button>
+        </div>
+
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          <i class="fa-solid fa-grip-vertical"></i> Drag rows to reorder links.
+        </p>
+        <div id="links-list"></div>
+      </div>
+
+      <!-- Appearance Panel -->
+      <div id="panel-appearance" class="panel bento-card">
+        <h3 style="margin-bottom:16px;">Profile & Theme</h3>
+
+        <div class="form-group">
+          <label>Display Name</label>
+          <input id="p-name" class="input" value="{{ user.display_name }}" oninput="renderPreview()">
+        </div>
+
+        <div class="form-group">
+          <label>Bio</label>
+          <input id="p-bio" class="input" value="{{ user.bio }}" oninput="renderPreview()">
+        </div>
+
+        <div class="form-group">
+          <label>Avatar URL</label>
+          <input id="p-avatar" class="input" value="{{ user.avatar_url }}" oninput="renderPreview()">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Theme Mode</label>
+            <select id="p-mode" class="input" onchange="applyThemePreset()">
+              <option value="dark" {{ 'selected' if user.theme_mode == 'dark' }}>Dark</option>
+              <option value="light" {{ 'selected' if user.theme_mode == 'light' }}>Light</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Background Color</label>
+            <input id="p-bg" type="color" class="input" style="height:42px; padding:4px;" value="{{ user.bg_color }}" oninput="renderPreview()">
+          </div>
+
+          <div class="form-group">
+            <label>Button Style</label>
+            <select id="p-btn" class="input" onchange="renderPreview()">
+              <option value="pill" {{ 'selected' if user.btn_style == 'pill' }}>Pill</option>
+              <option value="sharp" {{ 'selected' if user.btn_style == 'sharp' }}>Sharp</option>
+              <option value="solid" {{ 'selected' if user.btn_style == 'solid' }}>Solid Accent</option>
+              <option value="modern" {{ 'selected' if user.btn_style == 'modern' }}>Frosted</option>
+              <option value="outline" {{ 'selected' if user.btn_style == 'outline' }}>Outline</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Font Family</label>
+            <select id="p-font" class="input" onchange="renderPreview()">
+              <option value="Plus Jakarta Sans" {{ 'selected' if user.font_family == 'Plus Jakarta Sans' }}>Plus Jakarta Sans</option>
+              <option value="Inter" {{ 'selected' if user.font_family == 'Inter' }}>Inter</option>
+              <option value="Instrument Serif" {{ 'selected' if user.font_family == 'Instrument Serif' }}>Instrument Serif</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-accent" style="margin-top:6px;" onclick="saveProfile()">
+          Save Appearance
+        </button>
+      </div>
+
+      <!-- Analytics Panel -->
+      <div id="panel-analytics" class="panel bento-card">
+        <div class="stats-grid-3">
+          <div class="stat-box">
+            <small>Profile Views</small>
+            <h2 id="stat-views">0</h2>
+          </div>
+          <div class="stat-box">
+            <small>Total Clicks</small>
+            <h2 id="stat-clicks">0</h2>
+          </div>
+          <div class="stat-box">
+            <small>CTR</small>
+            <h2 id="stat-ctr">0%</h2>
+          </div>
+        </div>
+        <canvas id="analyticsChart" height="145"></canvas>
+      </div>
+
+      <!-- QR Panel -->
+      <div id="panel-qr" class="panel bento-card" style="text-align:center;">
+        <h3>Share Your Profile</h3>
+        <p style="margin:6px 0 18px;">Scan to open <code>/{{ user.username }}</code></p>
+        <img src="/qr/{{ user.username }}" alt="QR Code" style="width:190px; border-radius:16px; background:#ffffff; padding:10px;">
+        <div style="margin-top:18px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <a href="/qr/{{ user.username }}" download="{{ user.username }}-qr.png" class="btn btn-accent">Download PNG</a>
+          <button type="button" class="btn btn-outline" onclick="copyProfileUrl('{{ user.username }}')">Copy URL</button>
+        </div>
+      </div>
+
+      <!-- Notifications Panel -->
+      <div id="panel-notifs" class="panel bento-card">
+        <h3 style="margin-bottom:14px;">Recent Activity</h3>
+        {% for n in notifications %}
+          <div class="link-item">
+            <span style="font-size:0.88rem;">{{ n.message }}</span>
+            <small style="color:var(--text-muted); white-space:nowrap;">{{ n.created_at }}</small>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Live Preview -->
+    <div class="preview-sticky">
+      <div class="bento-card" style="text-align:center;">
+        <div class="preview-header">
+          <strong>Live Preview</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="setDevice('mobile')" title="Mobile preview">
+              <i class="fa-solid fa-mobile-screen"></i>
+            </button>
+            <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="setDevice('desktop')" title="Desktop preview">
+              <i class="fa-solid fa-desktop"></i>
+            </button>
+          </div>
+        </div>
+        <div id="preview-frame" class="device-frame mobile"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Saved</div>
+
+ 
+<script type="application/json" id="initial-links">
+    {{ links | tojson }}
+</script>
+
+<script>
+    window.INITIAL_LINKS = JSON.parse(
+        document.getElementById("initial-links").textContent
+    );
+</script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

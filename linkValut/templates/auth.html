@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkVault — Sign In</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="glow-bg">
+  <div class="auth-page">
+    <a href="/" class="auth-top-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" style="width:44px; height:44px; font-size:1.1rem;">
+          <i class="fa-solid fa-bolt"></i>
+        </span>
+        <h1>LinkVault</h1>
+        <p>Sign in or create your profile page</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" onclick="switchAuth('login', this)">Login</button>
+        <button type="button" class="auth-tab" onclick="switchAuth('register', this)">Sign Up</button>
+        <button type="button" class="auth-tab" onclick="switchAuth('forgot', this)">Reset</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleAuth(event, '/api/login')">
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-envelope input-leading"></i>
+            <input class="input" type="email" name="email" placeholder="name@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-icon-wrap has-trailing">
+            <i class="fa-solid fa-lock input-leading"></i>
+            <input class="input" type="password" id="login-pass" name="password" placeholder="Enter password" required>
+            <button type="button" class="input-trailing-btn" onclick="togglePass('login-pass', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent" style="width:100%; margin-top:6px;">Login</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" style="display:none;" onsubmit="handleAuth(event, '/api/register')">
+        <div class="form-group">
+          <label>Username</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-at input-leading"></i>
+            <input class="input" type="text" name="username" id="reg-username" placeholder="e.g. aryan" required oninput="checkUsername(this.value)">
+          </div>
+          <small id="username-status" style="display:block; margin-top:6px;"></small>
+        </div>
+
+        <div class="form-group">
+          <label>Display Name</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-user input-leading"></i>
+            <input class="input" type="text" name="display_name" placeholder="Your Name" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-envelope input-leading"></i>
+            <input class="input" type="email" name="email" placeholder="name@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password (6+ characters)</label>
+          <div class="input-icon-wrap has-trailing">
+            <i class="fa-solid fa-lock input-leading"></i>
+            <input class="input" type="password" id="reg-pass" name="password" placeholder="Minimum 6 characters" required>
+            <button type="button" class="input-trailing-btn" onclick="togglePass('reg-pass', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent" style="width:100%; margin-top:6px;">Create Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" style="display:none;" onsubmit="handleAuth(event, '/api/forgot-password')">
+        <div class="form-group">
+          <label>Registered Email</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-envelope input-leading"></i>
+            <input class="input" type="email" name="email" placeholder="name@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>New Password (6+ characters)</label>
+          <div class="input-icon-wrap has-trailing">
+            <i class="fa-solid fa-key input-leading"></i>
+            <input class="input" type="password" id="reset-pass" name="new_password" placeholder="New password" required>
+            <button type="button" class="input-trailing-btn" onclick="togglePass('reset-pass', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-white" style="width:100%; margin-top:6px;">Reset Password</button>
+      </form>
+
+      <p id="auth-msg" style="margin-top:14px; text-align:center; font-size:0.88rem; min-height:20px;"></p>
+    </div>
+  </div>
+
+  <script>
+    function switchAuth(mode, btn) {
+      document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['login', 'register', 'forgot'].forEach(id => {
+        document.getElementById(id + '-form').style.display = (id === mode) ? 'block' : 'none';
+      });
+      document.getElementById('auth-msg').textContent = '';
+    }
+
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    }
+
+    async function checkUsername(val) {
+      const el = document.getElementById('username-status');
+      if (val.length < 3) { el.textContent = ''; return; }
+      const res = await fetch(`/api/check-username?username=${encodeURIComponent(val)}`);
+      const data = await res.json();
+      el.textContent = data.available ? `Available: /${val.toLowerCase()}` : (data.reason || 'Unavailable');
+      el.style.color = data.available ? '#4ade80' : '#f87171';
+    }
+
+    async function handleAuth(e, endpoint) {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target));
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const msg = document.getElementById('auth-msg');
+      if (res.ok && data.success) {
+        if (endpoint === '/api/forgot-password') {
+          msg.style.color = '#4ade80';
+          msg.textContent = data.message;
+        } else {
+          window.location.href = '/dashboard';
+        }
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = data.error || 'Something went wrong.';
+      }
+    }
+  </script>
+</body>
+</html>

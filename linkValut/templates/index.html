@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkVault — One Link for Everything You Build</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="glow-bg">
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
+      <span>LinkVault</span>
+    </a>
+
+    <div class="pill-nav">
+      <a href="#features">Features</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#workflow">Workflow</a>
+    </div>
+
+    <div class="nav-actions">
+      {% if logged_in %}
+        <a href="/dashboard" class="btn btn-accent">Dashboard</a>
+        <a href="/logout" class="btn btn-outline">Logout</a>
+      {% else %}
+        <a href="/auth" class="btn btn-outline">Login</a>
+        <a href="/auth" class="btn btn-white">Get Started</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="hero-badge">
+        <i class="fa-solid fa-sparkles"></i> Custom URLs • Live Preview • Click Analytics
+      </div>
+      <h1>Your digital identity, <span>refined.</span></h1>
+      <p>
+        Create a clean link-in-bio page with drag-and-drop link ordering, live theme preview,
+        instant QR codes, and real-time click analytics.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ '/dashboard' if logged_in else '/auth' }}" class="btn btn-accent">
+          {{ 'Open Dashboard' if logged_in else 'Claim Your Link' }}
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
+      </div>
+    </div>
+
+    <div class="showcase-grid">
+      <div class="showcase-card">
+        <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Aryan" alt="Creator avatar">
+        <h4>Aryan Mishra</h4>
+        <small>/aryan</small>
+        <div class="showcase-pill"><i class="fa-brands fa-github"></i> Projects & Code</div>
+        <div class="showcase-pill"><i class="fa-brands fa-youtube"></i> Video Stories</div>
+      </div>
+
+      <div class="showcase-card offset">
+        <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Studio" alt="Studio avatar">
+        <h4>Studio Hub</h4>
+        <small>/studio</small>
+        <div class="showcase-pill"><i class="fa-brands fa-instagram"></i> Daily Reels</div>
+        <div class="showcase-pill"><i class="fa-solid fa-globe"></i> Portfolio</div>
+      </div>
+    </div>
+  </header>
+
+  <section id="platforms" class="section">
+    <h2>Connect every platform</h2>
+    <p class="section-sub">Icons are detected automatically from your URLs as soon as you add a link.</p>
+
+    <div class="icon-wall">
+      <div class="app-icon"><i class="fa-brands fa-github"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-youtube"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-instagram"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-linkedin"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-x-twitter"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-whatsapp"></i></div>
+      <div class="app-icon"><i class="fa-brands fa-telegram"></i></div>
+      <div class="app-icon"><i class="fa-solid fa-globe"></i></div>
+    </div>
+
+    <div id="features" class="steps-grid">
+      <div class="bento-card">
+        <span class="step-num">01 • Link Manager</span>
+        <h3>Drag & Drop Order</h3>
+        <p>Add links, toggle visibility anytime, and reorder cards smoothly with instant saving.</p>
+      </div>
+      <div class="bento-card">
+        <span class="step-num">02 • Customization</span>
+        <h3>Live Device Preview</h3>
+        <p>Switch between mobile and desktop frames while tuning colors, buttons, and typography.</p>
+      </div>
+      <div class="bento-card">
+        <span class="step-num">03 • Insights</span>
+        <h3>Views, Clicks & CTR</h3>
+        <p>Track profile visits, individual link clicks, and click-through rate in a live chart.</p>
+      </div>
+      <div class="bento-card">
+        <span class="step-num">04 • Sharing</span>
+        <h3>Instant QR Code</h3>
+        <p>Download a crisp QR PNG for your profile URL or copy your link in one click.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section" style="margin-top: 40px;">
+    <h2>Launch in three steps</h2>
+    <p class="section-sub">Built with Flask, SQLite, SortableJS, and Chart.js.</p>
+    <div class="steps-grid">
+      <div class="bento-card">
+        <span class="step-num">Step 1</span>
+        <h3>Reserve a Username</h3>
+        <p>Sign up and claim your clean public route like <code>/yourname</code>.</p>
+      </div>
+      <div class="bento-card">
+        <span class="step-num">Step 2</span>
+        <h3>Style Your Page</h3>
+        <p>Add your links, pick a button style, and preview changes in real time.</p>
+      </div>
+      <div class="bento-card">
+        <span class="step-num">Step 3</span>
+        <h3>Share & Measure</h3>
+        <p>Publish your link or QR code and watch traffic update automatically.</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
